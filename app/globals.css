@@ -45,3 +45,6 @@ html, body { margin:0; background: radial-gradient(1200px 600px at 10% -10%, #1b
 .posts summary { cursor:pointer; color: var(--muted); }
 .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
 .foot { margin-top: 36px; color: var(--muted); font-size: 12px; text-align:center; }
+.subnet.off .pill { color: #64748b; border-color: #334155; }
+.news { margin: 6px 0 0; padding-left: 18px; }
+.news li { margin: 3px 0; }

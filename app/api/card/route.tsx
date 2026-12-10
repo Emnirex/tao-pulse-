@@ -13,8 +13,9 @@ export async function GET(req: Request) {
   const chg = Number(q.get("c") ?? 0);
   const sup = Number(q.get("sup") ?? 0);
   const res = Number(q.get("res") ?? 0);
-  const summary = (q.get("sum") ?? "").slice(0, 240);
-  const src = q.get("src") === "sn64" ? "Written by Bittensor SN64 (Chutes)" : "Rule-based read";
+  const summary = (q.get("sum") ?? "").slice(0, 340);
+  const srcCode = q.get("src") ?? "";
+  const src = srcCode === "sn132" ? "Written by Bittensor SN132 (Kitani)" : srcCode === "sn64" ? "Written by Bittensor SN64 (Chutes)" : "Rule-based read";
   const fm = q.get("fm");
   const color = BIAS_COLOR[bias] ?? BIAS_COLOR.neutral;
   const date = new Date().toISOString().slice(0, 10);

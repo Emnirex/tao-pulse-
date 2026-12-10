@@ -1,4 +1,5 @@
 import type { CoinPulse } from "./types";
+import { shortenForCard } from "./pulse";
 
 /** Build the query string for /api/card from a coin read (stateless share cards). */
 export function cardQuery(c: CoinPulse): string {
@@ -9,8 +10,8 @@ export function cardQuery(c: CoinPulse): string {
     c: c.market.change24hPct.toFixed(2),
     sup: String(Math.round(c.read.support * 100) / 100),
     res: String(Math.round(c.read.resistance * 100) / 100),
-    sum: c.read.summary.slice(0, 240),
-    src: c.readSource,
+    sum: shortenForCard(c.read.summary, 320),
+    src: c.readSource === "kitani" ? "sn132" : c.readSource === "chutes" ? "sn64" : "fallback",
   });
   if (c.forecast) {
     q.set("fm", String(Math.round(c.forecast.median * 100) / 100));

@@ -22,6 +22,10 @@ export async function GET(req: Request) {
   }
   try {
     const data = await runPulse({
+      KITANI_API_KEY: process.env.KITANI_API_KEY,
+      KITANI_MODEL: process.env.KITANI_MODEL,
+      LLM_PROVIDER: process.env.LLM_PROVIDER,
+      ALPHARIDGE_ENABLED: process.env.ALPHARIDGE_ENABLED,
       CHUTES_API_KEY: process.env.CHUTES_API_KEY,
       CHUTES_MODEL: process.env.CHUTES_MODEL,
       SYNTH_API_KEY: process.env.SYNTH_API_KEY,

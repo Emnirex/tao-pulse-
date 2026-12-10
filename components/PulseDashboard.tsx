@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import type { CoinPulse, PulseResponse, SubnetStatus } from "../lib/types";
+import type { CoinPulse, LlmInfo, PulseResponse, SubnetStatus } from "../lib/types";
 import { fmtPct, fmtUsd } from "../lib/format";
 import { cardQuery } from "../lib/card";
 
-const STATE_LABEL: Record<SubnetStatus["state"], string> = { live: "live", public: "public data", "no-key": "key needed", error: "error" };
+const STATE_LABEL: Record<SubnetStatus["state"], string> = { live: "live", public: "public data", "no-key": "free key needed", error: "error", off: "optional" };
 
 export default function PulseDashboard() {
   const [data, setData] = useState<PulseResponse | null>(null);
@@ -47,7 +47,7 @@ export default function PulseDashboard() {
             ))}
           </div>
           {data.notes.map((n) => <div key={n} className="note">{n}</div>)}
-          <div className="grid">{data.coins.map((c) => <CoinCard key={c.market.symbol} c={c} model={data.model} />)}</div>
+          <div className="grid">{data.coins.map((c) => <CoinCard key={c.market.symbol} c={c} llm={data.llm} />)}</div>
         </>
       )}
       {!data && loading && <div className="muted center">Loading live market data…</div>}
@@ -55,10 +55,12 @@ export default function PulseDashboard() {
   );
 }
 
-function CoinCard({ c, model }: { c: CoinPulse; model: string | null }) {
+function CoinCard({ c, llm }: { c: CoinPulse; llm: LlmInfo | null }) {
   const { market: m, read: r, forecast: f } = c;
   const cardUrl = "/api/card?" + cardQuery(c);
   const tweet = "$" + m.symbol + " " + r.bias.toUpperCase() + " at " + fmtUsd(m.price) + " — " + r.summary.slice(0, 160) + " #Bittensor #TAOPulse";
+  const isAi = c.readSource !== "fallback";
+  const newsItems = [...c.news.coin, ...c.news.macro.filter((e) => !c.news.coin.some((x) => x.headline === e.headline))].slice(0, 6);
   return (
     <article className="card">
       <div className="card-head">
@@ -68,8 +70,8 @@ function CoinCard({ c, model }: { c: CoinPulse; model: string | null }) {
         </div>
         <span className={"bias " + r.bias}>{r.bias}</span>
       </div>
-      <div className={"badge " + c.readSource} title={c.readNote ?? ""}>
-        {c.readSource === "sn64" ? "Answered by Bittensor SN64 · Chutes" + (model ? " · " + model : "") : "Rule-based fallback" + (c.readNote ? " · " + c.readNote : "")}
+      <div className={"badge " + (isAi ? "sn64" : "fallback")} title={c.readNote ?? ""}>
+        {isAi && llm ? "Answered by Bittensor SN" + llm.netuid + " · " + llm.name + " · " + llm.model : "Rule-based fallback" + (c.readNote ? " · " + c.readNote : "")}
       </div>
       <p className="summary">{r.summary}</p>
       <div className="levels">
@@ -79,15 +81,27 @@ function CoinCard({ c, model }: { c: CoinPulse; model: string | null }) {
       </div>
       <p className="small"><b>Sentiment:</b> {r.sentiment}</p>
       <p className="small"><b>Risk:</b> {r.risk}</p>
+      <div className="forecast">
+        <div className="small"><b>SN45 AlphaRidge news</b> <span className="muted">(free, public)</span></div>
+        {newsItems.length ? (
+          <ul className="news">
+            {newsItems.map((e) => (
+              <li key={e.headline} className="small">
+                {e.headline} <span className="muted">· {e.eventType.replace(/_/g, " ")}{e.verification ? " · " + e.verification : ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="muted small">No {m.symbol} or macro events in the latest SN45 feed.</div>
+        )}
+      </div>
       {f ? (
         <div className="forecast">
           <div className="small"><b>SN50 Synth 24h forecast</b> · median {fmtUsd(f.median)}</div>
           <RangeBar low={f.p05} high={f.p95} now={m.price} median={f.median} />
           <div className="muted small">90% band {fmtUsd(f.p05)} – {fmtUsd(f.p95)}</div>
         </div>
-      ) : (
-        <div className="forecast muted small">SN50 forecast appears here when SYNTH_API_KEY is set.</div>
-      )}
+      ) : null}
       {c.posts.length > 0 && (
         <details className="posts">
           <summary className="small">X chatter via SN22 Desearch ({c.posts.length})</summary>

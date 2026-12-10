@@ -39,7 +39,15 @@ export interface Forecast {
 
 export interface XPost { text: string; author: string; url?: string; likes?: number }
 
-export type SubnetState = "live" | "no-key" | "error" | "public";
+export interface NewsEvent {
+  headline: string;
+  category: string;
+  eventType: string;
+  verification: string | null;
+  receivedAt: string;
+}
+
+export type SubnetState = "live" | "no-key" | "error" | "public" | "off";
 
 export interface SubnetStatus {
   netuid: number;
@@ -49,19 +57,24 @@ export interface SubnetStatus {
   detail: string;
 }
 
+export type ReadSource = "kitani" | "chutes" | "fallback";
+
 export interface CoinPulse {
   market: MarketSnapshot;
   read: PulseRead;
-  readSource: "sn64" | "fallback";
+  readSource: ReadSource;
   readNote?: string;
   forecast: Forecast | null;
   posts: XPost[];
+  news: { coin: NewsEvent[]; macro: NewsEvent[] };
 }
+
+export interface LlmInfo { provider: "kitani" | "chutes"; netuid: number; name: string; model: string }
 
 export interface PulseResponse {
   generatedAt: string;
   fearGreed: FearGreed | null;
-  model: string | null;
+  llm: LlmInfo | null;
   coins: CoinPulse[];
   subnets: SubnetStatus[];
   notes: string[];
